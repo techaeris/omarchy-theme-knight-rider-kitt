@@ -371,7 +371,29 @@ def collect_agents(procs, uptime):
     return sorted(out, key=lambda a: (0 if a["provider"] == "antigravity" else 1, -a["cpu_pct"], a["workspace"], a["pid"]))
 
 
-# ---------------------------------------------------------------- XPS 16 hardware
+# ---------------------------------------------------------------- system hardware
+
+PLACEHOLDER_MODELS = {
+    "", "to be filled by o.e.m.", "default string", "system product name",
+    "not specified", "none", "unknown", "oem", "product name",
+}
+
+
+def machine_model():
+    """Detect a concise, human-readable hardware model from DMI sysfs."""
+    for dmi_file in ("/sys/class/dmi/id/product_name", "/sys/class/dmi/id/product_family"):
+        raw = clean(guard(lambda p=dmi_file: read(p, max_bytes=256), ""), 48)
+        if not raw or raw.lower() in PLACEHOLDER_MODELS:
+            continue
+        # Simplify Dell XPS SKU suffixes like "XPS 14 DA14260" / "XPS 16 9640" -> "XPS 14" / "XPS 16"
+        m = re.match(r"^(?:Dell\s+)?(XPS\s+\d+)(?:\s+\S+)?$", raw, re.I)
+        if m:
+            return m.group(1).upper()
+        # Keep concise model label for ThinkPad, Framework, MacBook, desktops, etc.
+        raw = re.sub(r"^(?:Dell\s+Inc\.|LENOVO|HP|ASUSTeK\s+COMPUTER\s+INC\.)\s+", "", raw, flags=re.I)
+        return clean(raw, 20)
+    return clean(guard(lambda: os.uname().nodename, "SYSTEM"), 20) or "SYSTEM"
+
 
 def meminfo():
     values = {}
@@ -403,9 +425,10 @@ def temperature():
     return None
 
 
-def fans_xps16():
-    """Deduplicated fan reader for Dell XPS 16: prefers `dell_smm` (fallback
-    `dell_ddv`, then generic hwmon) so dual-driver reporting never doubles fans."""
+def fans_rpm():
+    """Deduplicated fan reader: prefers vendor hwmon drivers (e.g. `dell_smm`,
+    `dell_ddv`, `thinkpad`, `applesmc`, `macsmc_hwmon`) before generic hwmon
+    so dual-driver reporting never doubles fans."""
     named = {}
     for hwmon in sorted(Path("/sys/class/hwmon").glob("hwmon*")):
         name = guard(lambda h=hwmon: read(h / "name").strip())
@@ -439,7 +462,15 @@ def battery():
         if pct is not None:
             status = clean(guard(lambda s=supply: read(s / "status"), "Unknown"), 24)
             power_uw = guard(lambda s=supply: int(read(s / "power_now")))
-            watts = round(abs(power_uw) / 1_000_000.0, 1) if power_uw is not None else None
+            if power_uw is not None:
+                watts = round(abs(power_uw) / 1_000_000.0, 1)
+            else:
+                current_ua = guard(lambda s=supply: int(read(s / "current_now")))
+                voltage_uv = guard(lambda s=supply: int(read(s / "voltage_now")))
+                if current_ua is not None and voltage_uv is not None:
+                    watts = round((abs(current_ua) * abs(voltage_uv)) / 1_000_000_000_000.0, 1)
+                else:
+                    watts = None
             return {"pct": max(0, min(100, pct)), "status": status, "watts": watts}
     return None
 
@@ -505,6 +536,7 @@ def collect_usage():
 class Machine:
     def __init__(self):
         self.cores = os.cpu_count() or 1
+        self.model = guard(machine_model, "SYSTEM")
         self.cpu_prev = None
         self.proc_prev = None
 
@@ -543,11 +575,12 @@ class Machine:
         top_order = sorted(groups.items(), key=lambda g: (-g[1][0], -g[1][1]) if measured else (-g[1][1], g[0]))
 
         return {
+            "model": self.model,
             "cpu_pct": guard(self.cpu),
             "cores": self.cores,
             "load": guard(lambda: [float(x) for x in read("/proc/loadavg").split()[:3]], []),
             "temp_c": guard(temperature),
-            "fans_rpm": guard(fans_xps16, []),
+            "fans_rpm": guard(fans_rpm, []),
             "mem_used": mem_used,
             "mem_total": mem_total,
             "battery": guard(battery),
@@ -560,7 +593,8 @@ class Machine:
 class Collector:
     def __init__(self):
         self.machine = Machine()
-        self.host = guard(lambda: clean(os.uname().nodename, 40), "XPS-16")
+        self.host = guard(lambda: clean(os.uname().nodename, 40), "SYSTEM")
+        self.model = self.machine.model
 
     def snapshot(self):
         uptime = guard(lambda: float(read("/proc/uptime").split()[0]), 0.0)
@@ -570,6 +604,7 @@ class Collector:
             "schema": 1,
             "ts": int(time.time() * 1000),
             "host": self.host,
+            "model": self.model,
             "uptime_s": int(uptime),
             "machine": guard(lambda: self.machine.snapshot(procs, measured)),
             "agents": guard(lambda: collect_agents(procs, uptime), []),

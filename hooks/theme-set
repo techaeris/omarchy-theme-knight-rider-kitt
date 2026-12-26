@@ -1,19 +1,24 @@
 #!/usr/bin/env bash
 # Knight Rider — K.I.T.T. theme-set hook
 # 1. Starts/shows the `techaeris.kitt-dash` Quickshell active wallpaper service
-#    when `knight-rider-kitt` is active, and cleanly hides/stops it when
-#    switching away to ANY other theme.
+#    when `knight-rider-kitt` is active (auto-enabling if needed), and cleanly
+#    hides/stops it when switching away to ANY other theme.
 # 2. Adapts K.I.T.T. wallpapers to native per-monitor resolutions and updates
-#    per-monitor-backgrounds.json for `techaeris.background`.
+#    per-monitor-backgrounds.json for per-monitor background plugins.
 set -u
 
 THEME_SLUG="knight-rider-kitt"
+PLUGIN_ID="techaeris.kitt-dash"
+THEME_DIR="$HOME/.config/omarchy/themes/${THEME_SLUG}"
+PLUGIN_DIR="$HOME/.config/omarchy/plugins/${PLUGIN_ID}"
+
 ACTIVE_THEME="${1:-}"
 if [[ -z "$ACTIVE_THEME" && -f "$HOME/.local/state/omarchy/current/theme.name" ]]; then
-  ACTIVE_THEME="$(tr -d '[:space:]' < "$HOME/.local/state/omarchy/current/theme.name")"
+  ACTIVE_THEME="$(tr -d '\r\n' < "$HOME/.local/state/omarchy/current/theme.name")"
 fi
+ACTIVE_NORM="$(printf '%s' "$ACTIVE_THEME" | tr '[:upper:]' '[:lower:]' | tr ' ' '-')"
 
-if [[ "$ACTIVE_THEME" != "$THEME_SLUG" ]]; then
+if [[ "$ACTIVE_NORM" != "$THEME_SLUG" ]]; then
   # Cleanly turn off active wallpaper dashboard & stop its collector on any other theme
   if command -v omarchy-shell >/dev/null 2>&1; then
     omarchy-shell kitt-dash hide >/dev/null 2>&1 || true
@@ -21,25 +26,49 @@ if [[ "$ACTIVE_THEME" != "$THEME_SLUG" ]]; then
   exit 0
 fi
 
-# Turn on the K.I.T.T. active wallpaper dashboard
+# Turn on the K.I.T.T. active wallpaper dashboard (self-healing if plugin not yet enabled)
 if command -v omarchy-shell >/dev/null 2>&1; then
-  omarchy-shell kitt-dash show >/dev/null 2>&1 || true
+  if ! omarchy-shell kitt-dash show >/dev/null 2>&1; then
+    if [[ ! -f "$PLUGIN_DIR/manifest.json" && -f "$THEME_DIR/plugin/manifest.json" ]]; then
+      mkdir -p "$HOME/.config/omarchy/plugins"
+      rm -rf "$PLUGIN_DIR"
+      mkdir -p "$PLUGIN_DIR"
+      cp -a "$THEME_DIR/plugin/." "$PLUGIN_DIR/"
+      rm -rf "$PLUGIN_DIR/__pycache__" 2>/dev/null || true
+      chmod +x "$PLUGIN_DIR/collector.py" 2>/dev/null || true
+    fi
+
+    if [[ -f "$PLUGIN_DIR/manifest.json" ]]; then
+      omarchy-shell shell rescanPlugins >/dev/null 2>&1 || true
+      for (( i = 0; i < 40; i++ )); do
+        if command -v omarchy >/dev/null 2>&1 && omarchy plugin list 2>/dev/null | grep -Fq "$PLUGIN_ID"; then
+          break
+        fi
+        sleep 0.05
+      done
+      if command -v omarchy >/dev/null 2>&1; then
+        omarchy plugin enable "$PLUGIN_ID" >/dev/null 2>&1 || true
+      fi
+      for (( i = 0; i < 40; i++ )); do
+        if omarchy-shell kitt-dash show >/dev/null 2>&1; then
+          break
+        fi
+        sleep 0.05
+      done
+    fi
+  fi
 fi
 
-# Adapt wallpapers for all connected monitors (Dell XPS 16, DP-5, DP-7, etc.)
-for script in \
-  "$HOME/.config/omarchy/themes/${THEME_SLUG}/scripts/adapt-wallpapers.sh" \
-  "$HOME/Projects/omarchy-theme-${THEME_SLUG}/scripts/adapt-wallpapers.sh"; do
-  if [[ -x "$script" ]]; then
-    "$script" >/dev/null 2>&1 || true
-    precache_lock="${XDG_RUNTIME_DIR:-/tmp}/${THEME_SLUG}-adapt-precache.lock"
-    if [[ -f "$precache_lock" ]]; then
-      (
-        flock -w 30 "$precache_lock" true 2>/dev/null || true
-        "$script" --no-precache >/dev/null 2>&1 || true
-      ) >/dev/null 2>&1 &
-      disown || true
-    fi
-    break
+# Adapt wallpapers for all connected monitors dynamically
+script="$THEME_DIR/scripts/adapt-wallpapers.sh"
+if [[ -x "$script" ]]; then
+  "$script" >/dev/null 2>&1 || true
+  precache_lock="${XDG_RUNTIME_DIR:-/tmp}/${THEME_SLUG}-adapt-precache.lock"
+  if [[ -f "$precache_lock" ]]; then
+    (
+      flock -w 30 "$precache_lock" true 2>/dev/null || true
+      "$script" --no-precache >/dev/null 2>&1 || true
+    ) >/dev/null 2>&1 &
+    disown || true
   fi
-done
+fi

@@ -3,9 +3,9 @@
 # for Knight Rider — K.I.T.T. (`knight-rider-kitt`)
 #
 # Dynamically detects connected Hyprland monitors via `hyprctl monitors -j`
-# (Dell XPS 16 internal display, DP-5 2560x1440 16:9, DP-7 5120x2160 21:9
-# Ultrawide, etc.), renders un-cropped, un-blurred Foundation OLED wallpapers
-# into `~/.cache/knight-rider-kitt/wallpapers/<WxH>/` on pure #000000 void,
+# (laptop internal displays, 16:9 externals, 21:9 ultrawides, etc.), renders
+# un-cropped, un-blurred Foundation OLED wallpapers into
+# `~/.cache/knight-rider-kitt/wallpapers/<WxH>/` on pure #000000 void,
 # and updates `~/.local/state/omarchy/per-monitor-backgrounds.json`.
 
 set -euo pipefail
@@ -64,8 +64,7 @@ resolve_bg_dir() {
   local cand
   for cand in \
     "$HOME/.config/omarchy/themes/${THEME_SLUG}/backgrounds" \
-    "$STATE_DIR/current/theme/backgrounds" \
-    "$HOME/Projects/omarchy-theme-${THEME_SLUG}/backgrounds"; do
+    "$STATE_DIR/current/theme/backgrounds"; do
     if [[ -d "$cand" ]]; then
       printf '%s\n' "$cand"
       return 0
@@ -112,7 +111,7 @@ adapt_one_image() {
   for cand in \
     "$(dirname -- "$src")/ultrawide/$base" \
     "$HOME/.config/omarchy/themes/${THEME_SLUG}/backgrounds/ultrawide/$base" \
-    "$HOME/Projects/omarchy-theme-${THEME_SLUG}/backgrounds/ultrawide/$base"; do
+    "$STATE_DIR/current/theme/backgrounds/ultrawide/$base"; do
     if [[ -f "$cand" ]]; then
       uw_src="$cand"
       break

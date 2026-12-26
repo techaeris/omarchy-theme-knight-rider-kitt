@@ -4,7 +4,7 @@ import qs.Commons
 // Foundation OLED K.I.T.T. Active Wallpaper Dashboard UI
 // Carbon Dash (#0A0607) with razor-thin Smoked Ruby (#261012) borders,
 // Scanner Red (#E50914) / Laser Crimson (#FF2A2A) voice box & mode pills,
-// live Dell XPS 16 telemetry, and clickable Antigravity / agent rows.
+// live system telemetry, and clickable Antigravity / agent rows.
 Item {
   id: root
 
@@ -38,6 +38,14 @@ Item {
   }
 
   readonly property var machine: snapshot && snapshot.machine ? snapshot.machine : null
+  readonly property string machineLabel: {
+    var raw = (machine && machine.model) ? String(machine.model)
+      : (snapshot && snapshot.model) ? String(snapshot.model)
+      : (snapshot && snapshot.host) ? String(snapshot.host)
+      : "SYSTEM"
+    raw = raw.trim()
+    return raw ? raw.toUpperCase() : "SYSTEM"
+  }
   readonly property var agents: snapshot && snapshot.agents ? snapshot.agents : []
   readonly property var usage: snapshot && snapshot.usage ? snapshot.usage : []
   readonly property var topProcs: machine && machine.top ? machine.top : []
@@ -55,6 +63,7 @@ Item {
   readonly property real tempC: machine && machine.temp_c !== null && machine.temp_c !== undefined ? Number(machine.temp_c) : -1
   readonly property var bat: machine && machine.battery ? machine.battery : null
   readonly property var fans: machine && machine.fans_rpm ? machine.fans_rpm : []
+  readonly property bool fansSpinning: fans.some(function(r) { return Number(r) > 0 })
   readonly property bool audioLive: !!(machine && machine.audio_active)
   readonly property bool agentBusy: agents.some(function(a) { return a && Number(a.cpu_pct) >= 3.0 })
 
@@ -358,17 +367,7 @@ Item {
             height: 14
 
             Text {
-              anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-              text: "DRIVE MODE // XPS-16 POWER"
-              textFormat: Text.PlainText
-              color: root.gunmetalAsh
-              font.family: root.monoFont
-              font.pixelSize: 10
-              font.weight: Font.Bold
-              font.letterSpacing: 1.2
-            }
-
-            Text {
+              id: driveProfileLabel
               anchors { right: parent.right; verticalCenter: parent.verticalCenter }
               text: root.machine && root.machine.power_profile ? String(root.machine.power_profile).toUpperCase() : "BALANCED"
               textFormat: Text.PlainText
@@ -378,6 +377,18 @@ Item {
               font.family: root.monoFont
               font.pixelSize: 10
               font.weight: Font.Bold
+            }
+
+            Text {
+              anchors { left: parent.left; right: driveProfileLabel.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+              text: "DRIVE MODE // " + root.machineLabel + " POWER"
+              textFormat: Text.PlainText
+              color: root.gunmetalAsh
+              font.family: root.monoFont
+              font.pixelSize: 10
+              font.weight: Font.Bold
+              font.letterSpacing: 1.2
+              elide: Text.ElideRight
             }
           }
 
@@ -426,7 +437,7 @@ Item {
         }
       }
 
-      // ================================================================ 4. XPS 16 TELEMETRY
+      // ================================================================ 4. SYSTEMS TELEMETRY
       Rectangle {
         width: parent.width
         height: 164
@@ -444,23 +455,25 @@ Item {
             height: 14
 
             Text {
-              anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-              text: "XPS 16 SYSTEMS TELEMETRY"
-              textFormat: Text.PlainText
-              color: root.gunmetalAsh
-              font.family: root.monoFont
-              font.pixelSize: 10
-              font.weight: Font.Bold
-              font.letterSpacing: 1.2
-            }
-
-            Text {
+              id: uptimeLabel
               anchors { right: parent.right; verticalCenter: parent.verticalCenter }
               text: root.snapshot ? "UP " + root.spanStr(root.snapshot.uptime_s) : "SYNC..."
               textFormat: Text.PlainText
               color: root.gunmetalAsh
               font.family: root.monoFont
               font.pixelSize: 10
+            }
+
+            Text {
+              anchors { left: parent.left; right: uptimeLabel.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+              text: root.machineLabel + " SYSTEMS TELEMETRY"
+              textFormat: Text.PlainText
+              color: root.gunmetalAsh
+              font.family: root.monoFont
+              font.pixelSize: 10
+              font.weight: Font.Bold
+              font.letterSpacing: 1.2
+              elide: Text.ElideRight
             }
           }
 
@@ -629,7 +642,7 @@ Item {
                   font.weight: Font.Bold
                 }
                 Text {
-                  text: root.fans.length > 0
+                  text: root.fansSpinning
                     ? root.fans.map(function(r) { return Math.round(r) }).join(" / ") + " RPM"
                     : "SILENT"
                   textFormat: Text.PlainText
@@ -830,9 +843,11 @@ Item {
                 horizontalAlignment: Text.AlignRight
                 text: parent.showUsage
                   ? (parent.uItem
-                      ? (parent.uItem.today_tokens > 0 ? root.compactTok(parent.uItem.today_tokens) + " TOK" : "")
-                        + (parent.uItem.limits && parent.uItem.limits.length > 0
-                           ? "  •  " + Math.round(parent.uItem.limits[0].pct) + "%" : "")
+                      ? [
+                          parent.uItem.today_tokens > 0 ? root.compactTok(parent.uItem.today_tokens) + " TOK" : "",
+                          parent.uItem.limits && parent.uItem.limits.length > 0
+                            ? Math.round(parent.uItem.limits[0].pct) + "%" : ""
+                        ].filter(function(s) { return s.length > 0 }).join("  •  ")
                       : "")
                   : (parent.pItem ? (Math.round(parent.pItem.cpu_pct) + "%  •  " + root.mbStr(parent.pItem.rss)) : "")
                 textFormat: Text.PlainText

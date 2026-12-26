@@ -7,15 +7,12 @@ set -u
 THEME_SLUG="knight-rider-kitt"
 ACTIVE_THEME=""
 if [[ -f "$HOME/.local/state/omarchy/current/theme.name" ]]; then
-  ACTIVE_THEME="$(tr -d '[:space:]' < "$HOME/.local/state/omarchy/current/theme.name")"
+  ACTIVE_THEME="$(tr -d '\r\n' < "$HOME/.local/state/omarchy/current/theme.name")"
 fi
-[[ "$ACTIVE_THEME" == "$THEME_SLUG" ]] || exit 0
+ACTIVE_NORM="$(printf '%s' "$ACTIVE_THEME" | tr '[:upper:]' '[:lower:]' | tr ' ' '-')"
+[[ "$ACTIVE_NORM" == "$THEME_SLUG" ]] || exit 0
 
-for script in \
-  "$HOME/.config/omarchy/themes/${THEME_SLUG}/scripts/adapt-wallpapers.sh" \
-  "$HOME/Projects/omarchy-theme-${THEME_SLUG}/scripts/adapt-wallpapers.sh"; do
-  if [[ -x "$script" ]]; then
-    "$script" >/dev/null 2>&1 || true
-    break
-  fi
-done
+script="$HOME/.config/omarchy/themes/${THEME_SLUG}/scripts/adapt-wallpapers.sh"
+if [[ -x "$script" ]]; then
+  "$script" >/dev/null 2>&1 || true
+fi

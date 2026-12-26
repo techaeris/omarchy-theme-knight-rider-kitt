@@ -9,7 +9,7 @@ set -euo pipefail
 #   - Installs all 3 Lockscreen Explorer QML presets (`my-kittscannercard`, `my-kittvoiddash`, `my-kittsplitconsole`)
 #   - Verifies & installs `KittScanner` dual XCursor + Hyprcursor pack
 #   - Registers clean start/stop `theme-set` & `bg-next` hooks
-#   - Adapts all 10 Foundation OLED wallpapers for connected monitors
+#   - Adapts all Foundation OLED wallpapers for connected monitors
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 THEME_SLUG="knight-rider-kitt"
@@ -63,8 +63,8 @@ if [[ -d "$SCRIPT_DIR/backgrounds/ultrawide" ]]; then
 fi
 echo "    Installed $(find "$THEME_DEST/backgrounds" -maxdepth 1 -type f | wc -l) OLED wallpapers (+ native 21:9 ultrawide masters) into $THEME_DEST/backgrounds/"
 
-# Copy full companion suite directories
-for subdir in waybar mako fastfetch screensaver starship btop rofi wofi scripts hooks lock-designs; do
+# Copy full companion suite directories (including self-contained plugin source)
+for subdir in waybar mako fastfetch screensaver starship btop rofi wofi scripts hooks lock-designs plugin; do
   if [[ -d "$SCRIPT_DIR/$subdir" ]]; then
     mkdir -p "$THEME_DEST/$subdir"
     cp -a "$SCRIPT_DIR/$subdir/." "$THEME_DEST/$subdir/"
@@ -74,26 +74,107 @@ done
 
 chmod +x "$THEME_DEST/scripts/adapt-wallpapers.sh" 2>/dev/null || true
 chmod +x "$THEME_DEST/hooks/theme-set" "$THEME_DEST/hooks/bg-next" 2>/dev/null || true
+chmod +x "$THEME_DEST/plugin/collector.py" 2>/dev/null || true
 
 # =============================================================================
 # Install & Enable Quickshell Active Wallpaper Service (`techaeris.kitt-dash`)
 # =============================================================================
-if [[ -d "$SCRIPT_DIR/plugin" && -f "$SCRIPT_DIR/plugin/manifest.json" ]]; then
-  echo "==> Installing Quickshell active wallpaper service ($PLUGIN_ID)..."
-  mkdir -p "$HOME/.config/omarchy/plugins"
-  rm -rf "$PLUGIN_DEST"
-  mkdir -p "$PLUGIN_DEST"
-  cp -a "$SCRIPT_DIR/plugin/." "$PLUGIN_DEST/"
-  chmod +x "$PLUGIN_DEST/collector.py" 2>/dev/null || true
+ensure_plugin_in_shell_json() {
+  local shell_cfg="$HOME/.config/omarchy/shell.json"
+  [[ -f "$shell_cfg" ]] && command -v jq >/dev/null 2>&1 || return 1
+  local tmp_cfg="${shell_cfg}.tmp.$$"
+  if jq --arg id "$PLUGIN_ID" '
+    .plugins = ((.plugins // []) | if any(.[]; .id == $id) then . else . + [{id: $id}] end)
+    | if has("disabledPlugins") then .disabledPlugins = (.disabledPlugins | map(select(. != $id))) else . end
+  ' "$shell_cfg" >"$tmp_cfg"; then
+    mv -f "$tmp_cfg" "$shell_cfg"
+    return 0
+  fi
+  rm -f "$tmp_cfg"
+  return 1
+}
 
+if [[ -d "$THEME_DEST/plugin" && -f "$THEME_DEST/plugin/manifest.json" ]]; then
+  echo "==> Installing Quickshell active wallpaper service ($PLUGIN_ID)..."
+
+  if ! command -v quickshell >/dev/null 2>&1; then
+    echo "    [WARN] 'quickshell' was not found in \$PATH." >&2
+    echo "           The K.I.T.T. live active wallpaper dashboard requires Quickshell (and omarchy-shell)." >&2
+    echo "           Install it with: omarchy pkg add quickshell" >&2
+    echo "           Then re-run ./install.sh (or run: omarchy plugin enable $PLUGIN_ID)." >&2
+  fi
+  if ! command -v python3 >/dev/null 2>&1; then
+    echo "    [WARN] 'python3' not found in \$PATH — telemetry readouts will be unavailable until python3 is installed." >&2
+  fi
+  if ! command -v powerprofilesctl >/dev/null 2>&1; then
+    echo "    [INFO] 'powerprofilesctl' not found — drive mode pills will display fallback status." >&2
+  fi
+
+  mkdir -p "$HOME/.config/omarchy/plugins"
+  stage="$HOME/.config/omarchy/plugins/.${PLUGIN_ID}.tmp.$$"
+  rm -rf "$stage"
+  mkdir -p "$stage"
+  cp -a "$THEME_DEST/plugin/." "$stage/"
+  rm -rf "$stage/__pycache__" 2>/dev/null || true
+  chmod +x "$stage/collector.py" 2>/dev/null || true
+
+  plugin_valid=1
   if command -v omarchy >/dev/null 2>&1; then
-    omarchy plugin validate "$PLUGIN_DEST" || true
-    omarchy plugin enable "$PLUGIN_ID" || true
+    if ! omarchy plugin validate "$stage"; then
+      echo "    [WARN] Plugin validation failed for $stage" >&2
+      rm -rf "$stage"
+      plugin_valid=0
+    fi
   fi
-  if command -v omarchy-shell >/dev/null 2>&1; then
-    omarchy-shell shell reloadPlugins >/dev/null 2>&1 || true
+
+  if (( plugin_valid )); then
+    rm -rf "$PLUGIN_DEST"
+    mv "$stage" "$PLUGIN_DEST"
+    if command -v omarchy-shell >/dev/null 2>&1 && omarchy-shell shell rescanPlugins >/dev/null 2>&1; then
+      # Wait for PluginRegistry to finish scanning before enabling (avoids "unknown plugin" race on fresh installs)
+      discovered=0
+      for (( attempt = 0; attempt < 60; attempt++ )); do
+        if command -v omarchy >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
+          if omarchy plugin list --json 2>/dev/null | jq -e --arg id "$PLUGIN_ID" 'any(.[]; .id == $id)' >/dev/null 2>&1; then
+            discovered=1
+            break
+          fi
+        elif command -v omarchy >/dev/null 2>&1; then
+          if omarchy plugin list 2>/dev/null | grep -Fq "$PLUGIN_ID"; then
+            discovered=1
+            break
+          fi
+        else
+          discovered=1
+          break
+        fi
+        sleep 0.05
+      done
+
+      if (( discovered )) && command -v omarchy >/dev/null 2>&1; then
+        if omarchy plugin enable "$PLUGIN_ID"; then
+          omarchy-shell shell reloadPlugins >/dev/null 2>&1 || true
+          echo "    Installed & enabled Quickshell service -> $PLUGIN_DEST"
+        else
+          echo "    [WARN] Failed to enable '$PLUGIN_ID' via omarchy plugin enable; updating shell.json fallback..." >&2
+          ensure_plugin_in_shell_json || true
+          omarchy-shell shell reloadPlugins >/dev/null 2>&1 || true
+        fi
+      else
+        echo "    [WARN] Timed out waiting for omarchy-shell to discover '$PLUGIN_ID'; registering in shell.json..." >&2
+        ensure_plugin_in_shell_json || true
+        omarchy-shell shell reloadPlugins >/dev/null 2>&1 || true
+      fi
+    else
+      if ensure_plugin_in_shell_json; then
+        echo "    Installed Quickshell service -> $PLUGIN_DEST (registered in shell.json; will load when omarchy-shell starts)"
+      else
+        echo "    Installed Quickshell service -> $PLUGIN_DEST"
+        echo "    [INFO] omarchy-shell is not currently running. Enable after login with:" >&2
+        echo "           omarchy-shell shell rescanPlugins && omarchy plugin enable $PLUGIN_ID" >&2
+      fi
+    fi
   fi
-  echo "    Installed & enabled Quickshell service -> $PLUGIN_DEST"
 fi
 
 # =============================================================================

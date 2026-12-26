@@ -18,7 +18,7 @@ Item {
   property bool raised: false
   property string themeName: ""
   property string forcedMode: ""
-  readonly property bool themeActive: themeName.toLowerCase().indexOf("knight-rider-kitt") === 0
+  readonly property bool themeActive: themeName.toLowerCase().replace(/\s+/g, "-").indexOf("knight-rider-kitt") === 0
   readonly property bool shown: !hidden && themeActive
 
   property var snapshot: null
