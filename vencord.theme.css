@@ -1,0 +1,40 @@
+/**
+ * @name Knight Rider — K.I.T.T.
+ * @description Foundation OLED pure #000000 black & Scanner Red (#E50914) cockpit theme for Discord / Vesktop
+ * @author techaeris
+ * @version 1.0.0
+ */
+
+:root {
+  --kitt-void: #000000;
+  --kitt-dash: #0a0607;
+  --kitt-ruby: #261012;
+  --kitt-silver: #e5e5e5;
+  --kitt-ash: #7a6f70;
+  --kitt-red: #e50914;
+  --kitt-crimson: #ff2a2a;
+  --kitt-taillight: #8a0308;
+  --kitt-amber: #d97706;
+  --kitt-green: #22c55e;
+}
+
+.theme-dark {
+  --background-primary: var(--kitt-void);
+  --background-secondary: var(--kitt-dash);
+  --background-secondary-alt: #050203;
+  --background-tertiary: var(--kitt-void);
+  --background-floating: var(--kitt-dash);
+  --background-accent: var(--kitt-red);
+  --brand-experiment: var(--kitt-red);
+  --brand-experiment-560: var(--kitt-taillight);
+  --text-normal: var(--kitt-silver);
+  --text-muted: var(--kitt-ash);
+  --text-link: var(--kitt-crimson);
+  --header-primary: var(--kitt-silver);
+  --header-secondary: var(--kitt-ash);
+  --interactive-active: var(--kitt-silver);
+  --interactive-hover: var(--kitt-crimson);
+  --status-positive: var(--kitt-green);
+  --status-warning: var(--kitt-amber);
+  --status-danger: var(--kitt-crimson);
+}

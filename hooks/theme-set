@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Knight Rider — K.I.T.T. theme-set hook
+# 1. Starts/shows the `techaeris.kitt-dash` Quickshell active wallpaper service
+#    when `knight-rider-kitt` is active, and cleanly hides/stops it when
+#    switching away to ANY other theme.
+# 2. Adapts K.I.T.T. wallpapers to native per-monitor resolutions and updates
+#    per-monitor-backgrounds.json for `techaeris.background`.
+set -u
+
+THEME_SLUG="knight-rider-kitt"
+ACTIVE_THEME="${1:-}"
+if [[ -z "$ACTIVE_THEME" && -f "$HOME/.local/state/omarchy/current/theme.name" ]]; then
+  ACTIVE_THEME="$(tr -d '[:space:]' < "$HOME/.local/state/omarchy/current/theme.name")"
+fi
+
+if [[ "$ACTIVE_THEME" != "$THEME_SLUG" ]]; then
+  # Cleanly turn off active wallpaper dashboard & stop its collector on any other theme
+  if command -v omarchy-shell >/dev/null 2>&1; then
+    omarchy-shell kitt-dash hide >/dev/null 2>&1 || true
+  fi
+  exit 0
+fi
+
+# Turn on the K.I.T.T. active wallpaper dashboard
+if command -v omarchy-shell >/dev/null 2>&1; then
+  omarchy-shell kitt-dash show >/dev/null 2>&1 || true
+fi
+
+# Adapt wallpapers for all connected monitors (Dell XPS 16, DP-5, DP-7, etc.)
+for script in \
+  "$HOME/.config/omarchy/themes/${THEME_SLUG}/scripts/adapt-wallpapers.sh" \
+  "$HOME/Projects/omarchy-theme-${THEME_SLUG}/scripts/adapt-wallpapers.sh"; do
+  if [[ -x "$script" ]]; then
+    "$script" >/dev/null 2>&1 || true
+    precache_lock="${XDG_RUNTIME_DIR:-/tmp}/${THEME_SLUG}-adapt-precache.lock"
+    if [[ -f "$precache_lock" ]]; then
+      (
+        flock -w 30 "$precache_lock" true 2>/dev/null || true
+        "$script" --no-precache >/dev/null 2>&1 || true
+      ) >/dev/null 2>&1 &
+      disown || true
+    fi
+    break
+  fi
+done

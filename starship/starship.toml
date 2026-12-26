@@ -1,0 +1,44 @@
+# Knight Rider — K.I.T.T. — Starship Prompt ("Foundation OLED")
+# Pure #000000 OLED | Scanner Red (#E50914) | Laser Crimson (#FF2A2A) |
+# Tail Light (#8A0308) | Dash Amber (#D97706) | Telemetry Green (#22C55E) |
+# Console Silver (#E5E5E5) | Gunmetal Ash (#7A6F70)
+
+add_newline = true
+command_timeout = 200
+format = "$directory$git_branch$git_status$cmd_duration$character"
+
+[character]
+success_symbol = "[❯](bold #E50914)"
+error_symbol = "[❯](bold #FF2A2A)"
+
+[directory]
+style = "bold #E50914"
+truncation_length = 2
+truncation_symbol = "…/"
+repo_root_style = "bold #E5E5E5"
+repo_root_format = "[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style) "
+read_only = " 󰌾"
+read_only_style = "#FF2A2A"
+
+[git_branch]
+format = "[$branch]($style) "
+style = "#D97706"
+
+[git_status]
+format = '[$all_status$ahead_behind]($style)'
+style = "#E5E5E5"
+modified = "[●](#D97706) "
+untracked = "[?](#FF2A2A) "
+deleted = "[×](#E50914) "
+conflicted = "[!](#FF2A2A bold) "
+staged = "[+](#22C55E) "
+renamed = "[»](#D97706) "
+ahead = "[⇡${count}](#22C55E) "
+behind = "[⇣${count}](#7A6F70) "
+diverged = "[⇕⇡${ahead_count}⇣${behind_count}](#D97706) "
+up_to_date = ""
+stashed = ""
+
+[cmd_duration]
+min_time = 2_000
+format = "[$duration](#D97706) "

@@ -1,0 +1,19 @@
+/* Knight Rider — K.I.T.T. — Waybar Root Color Palette ("Foundation OLED") */
+@define-color background #000000;
+@define-color true_void #000000;
+@define-color surface #0A0607;
+@define-color carbon_dash #0A0607;
+@define-color chrome #261012;
+@define-color smoked_ruby #261012;
+@define-color selection #261012;
+@define-color foreground #E5E5E5;
+@define-color bright_foreground #E5E5E5;
+@define-color muted #7A6F70;
+@define-color accent #E50914;
+@define-color scanner_red #E50914;
+@define-color laser_crimson #FF2A2A;
+@define-color tail_light #8A0308;
+@define-color dash_amber #D97706;
+@define-color telemetry_green #22C55E;
+@define-color critical #FF2A2A;
+@define-color border #261012;

@@ -1,0 +1,51 @@
+# Knight Rider — K.I.T.T. — Mako Notification Theme ("Foundation OLED")
+# Pure #000000 / Carbon Dash (#0A0607) surfaces, Smoked Ruby (#261012) chrome,
+# Scanner Red (#E50914) borders, Dash Amber (#D97706) warnings, Laser Crimson (#FF2A2A) alerts.
+
+font=JetBrainsMono Nerd Font 10.5
+anchor=top-right
+layer=overlay
+width=384
+height=152
+margin=12
+padding=14,16
+max-visible=5
+sort=-time
+markup=1
+actions=1
+icons=1
+max-icon-size=42
+format=<span foreground="#FF2A2A" background="#000000" weight="bold">  %a  </span>  <b>%s</b>\n%b
+
+background-color=#0A0607F5
+text-color=#E5E5E5
+border-size=1
+border-color=#E50914
+border-radius=6
+progress-color=over #E5091455
+
+default-timeout=5000
+ignore-timeout=0
+
+[urgency=low]
+background-color=#000000F2
+text-color=#7A6F70
+border-color=#261012
+border-size=1
+default-timeout=3500
+
+[urgency=normal]
+background-color=#0A0607F7
+text-color=#E5E5E5
+border-color=#E50914
+border-size=1
+default-timeout=5000
+
+[urgency=high]
+background-color=#000000FA
+text-color=#E5E5E5
+border-color=#FF2A2A
+border-size=2
+progress-color=over #D9770666
+default-timeout=0
+ignore-timeout=1

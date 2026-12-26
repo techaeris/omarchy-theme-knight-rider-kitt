@@ -1,0 +1,19 @@
+# Knight Rider — K.I.T.T. — Custom Strata File Manager Palette ("Foundation OLED")
+
+[[themes]]
+id = "knight-rider-kitt"
+name = "Knight Rider — K.I.T.T."
+background = "#000000"
+surface = "#0A0607"
+text = "#E5E5E5"
+accent = "#E50914"
+danger = "#FF2A2A"
+muted = "#000000"
+highlight = "#261012"
+border = "#261012"
+dim_text = "#7A6F70"
+syntax_keyword = "#E50914"
+syntax_string = "#22C55E"
+syntax_constant = "#D97706"
+syntax_type = "#FF2A2A"
+syntax_preprocessor = "#8A0308"

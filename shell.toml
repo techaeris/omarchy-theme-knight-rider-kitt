@@ -1,0 +1,137 @@
+# Knight Rider — K.I.T.T. — Omarchy 4.6+ Shell Theme ("Foundation OLED")
+#   Bar:       Invisible True Void (#000000) top bar with Scanner Red (#E50914) active indicator
+#   Surfaces:  True Void (#000000) & Carbon Dash (#0A0607), Smoked Ruby (#261012) razor borders
+#   Borders:   Scanner Red (#E50914) -> Laser Crimson (#FF2A2A) -> Tail Light (#8A0308) 45deg
+#   Signals:   Telemetry Green (#22C55E OK), Dash Amber (#D97706 Warn), Laser Crimson (#FF2A2A Alert)
+
+[bar]
+background       = "#000000"
+background-alpha = 0.96
+text             = "#E5E5E5"
+active           = "#E50914"
+scale-with-font  = true
+size-horizontal  = 28
+size-vertical    = 28
+
+[hyprland]
+active-border            = "rgba(E50914ff) rgba(FF2A2Aee) rgba(8A0308ee) 45deg"
+active-border-foreground = "rgba(E50914f2) rgba(FF2A2Ae6) rgba(8A0308e0) 45deg"
+
+[controls]
+normal-color        = "#E5E5E5"
+normal-fill-alpha   = 0.05
+normal-border       = "#261012"
+normal-border-width = 1
+normal-border-alpha = 0.92
+
+hover-cursor-color        = "#E5E5E5"
+hover-cursor-fill-alpha   = 0.14
+hover-cursor-border       = "#E50914"
+hover-cursor-border-width = 1
+hover-cursor-border-alpha = 0.90
+
+focus-color        = "#FF2A2A"
+focus-fill-alpha   = 0.18
+focus-border       = "#FF2A2A"
+focus-border-width = 1
+focus-border-alpha = 0.98
+
+selected-color        = "#E50914"
+selected-fill-alpha   = 0.92
+selected-border       = "#FF2A2A"
+selected-border-width = 1
+selected-border-alpha = 0.96
+
+pressed-fill-alpha   = 0.28
+selection-fill-alpha = 0.42
+
+[popups]
+background       = "#0A0607"
+background-alpha = 0.97
+text             = "#E5E5E5"
+border           = "hyprland.active-border"
+border-alpha     = 0.94
+
+[tooltip]
+background       = "#000000"
+background-alpha = 0.98
+text             = "#E5E5E5"
+border           = "hyprland.active-border-foreground"
+border-alpha     = 0.92
+
+[notifications]
+background       = "#0A0607"
+background-alpha = 0.97
+text             = "#E5E5E5"
+border           = "hyprland.active-border"
+border-alpha     = 0.94
+countdown        = "#E50914"
+
+[launcher]
+background                = "#000000"
+background-alpha          = 0.96
+text                      = "#E5E5E5"
+border                    = "hyprland.active-border"
+border-alpha              = 0.96
+scrim                     = "#000000"
+scrim-alpha               = 0.84
+selected-background       = "#0A0607"
+selected-background-alpha = 0.98
+selected-text             = "#FF2A2A"
+selected-border           = "#E50914"
+selected-border-alpha     = 0.96
+
+[menu]
+background                = "#0A0607"
+background-alpha          = 0.97
+text                      = "#E5E5E5"
+border                    = "hyprland.active-border-foreground"
+border-alpha              = 0.94
+scrim                     = "#000000"
+scrim-alpha               = 0.84
+selected-background       = "#261012"
+selected-background-alpha = 0.98
+selected-text             = "#FF2A2A"
+selected-border           = "#E50914"
+selected-border-alpha     = 0.94
+
+[polkit]
+background       = "#0A0607"
+background-alpha = 0.98
+text             = "#E5E5E5"
+text-error       = "#FF2A2A"
+border           = "hyprland.active-border"
+border-error     = "#FF2A2A"
+border-alpha     = 0.96
+scrim            = "#000000"
+scrim-alpha      = 0.86
+accent           = "#E50914"
+
+[lock]
+background       = "#000000"
+background-alpha = 0.96
+text             = "#E5E5E5"
+placeholder      = "#7A6F70"
+text-error       = "#FF2A2A"
+border           = "rgba(E50914ee) rgba(FF2A2Aee) rgba(8A0308ee) 45deg"
+border-active    = "rgba(FF2A2Aff) rgba(E50914ff) 45deg"
+border-error     = "#FF2A2A"
+border-alpha     = 0.98
+selection        = "#E50914"
+selection-alpha  = 0.45
+
+[osd]
+background       = "#0A0607"
+background-alpha = 0.96
+text             = "#E5E5E5"
+border           = "hyprland.active-border-foreground"
+border-alpha     = 0.92
+bar-fill         = "#E50914"
+bar-track        = "#261012"
+
+[dock]
+background       = "#000000"
+background-alpha = 0.94
+border           = "#261012"
+border-alpha     = 0.90
+active           = "#E50914"

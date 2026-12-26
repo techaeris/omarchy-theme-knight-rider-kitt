@@ -1,0 +1,48 @@
+/* Knight Rider — K.I.T.T. — GTK 3 & GTK 4 Palette ("Foundation OLED") */
+@define-color true_void #000000;
+@define-color carbon_dash #0A0607;
+@define-color smoked_ruby #261012;
+@define-color console_silver #E5E5E5;
+@define-color gunmetal_ash #7A6F70;
+@define-color scanner_red #E50914;
+@define-color laser_crimson #FF2A2A;
+@define-color tail_light #8A0308;
+@define-color dash_amber #D97706;
+@define-color telemetry_green #22C55E;
+
+@define-color window_bg_color @true_void;
+@define-color window_fg_color @console_silver;
+@define-color view_bg_color @true_void;
+@define-color view_fg_color @console_silver;
+@define-color sidebar_bg_color @carbon_dash;
+@define-color sidebar_fg_color @console_silver;
+@define-color headerbar_bg_color @true_void;
+@define-color headerbar_fg_color @console_silver;
+@define-color headerbar_border_color @smoked_ruby;
+@define-color card_bg_color @carbon_dash;
+@define-color card_fg_color @console_silver;
+@define-color popover_bg_color @carbon_dash;
+@define-color popover_fg_color @console_silver;
+@define-color dialog_bg_color @true_void;
+@define-color dialog_fg_color @console_silver;
+
+@define-color accent_bg_color @scanner_red;
+@define-color accent_fg_color @console_silver;
+@define-color accent_color @laser_crimson;
+@define-color destructive_bg_color @laser_crimson;
+@define-color destructive_fg_color @true_void;
+@define-color success_bg_color @telemetry_green;
+@define-color success_fg_color @true_void;
+@define-color warning_bg_color @dash_amber;
+@define-color warning_fg_color @true_void;
+@define-color error_bg_color @laser_crimson;
+@define-color error_fg_color @true_void;
+
+@define-color theme_fg_color @console_silver;
+@define-color theme_text_color @console_silver;
+@define-color theme_bg_color @true_void;
+@define-color theme_base_color @true_void;
+@define-color theme_selected_bg_color @scanner_red;
+@define-color theme_selected_fg_color @console_silver;
+@define-color insensitive_fg_color @gunmetal_ash;
+@define-color borders @smoked_ruby;

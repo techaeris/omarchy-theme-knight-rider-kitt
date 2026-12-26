@@ -1,0 +1,60 @@
+/* Knight Rider — K.I.T.T. — Wofi Launcher ("Foundation OLED") */
+
+window {
+  margin: 0px;
+  border: 1px solid #E50914;
+  border-radius: 8px;
+  background-color: rgba(0, 0, 0, 0.97);
+  font-family: "JetBrainsMono Nerd Font", "Montserrat", sans-serif;
+  font-size: 13px;
+  color: #E5E5E5;
+}
+
+#outer-box {
+  margin: 12px;
+  background-color: transparent;
+}
+
+#input {
+  margin: 0px 0px 10px 0px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  border: 1px solid #261012;
+  background-color: #0A0607;
+  color: #E5E5E5;
+  font-weight: 600;
+}
+
+#input:focus {
+  border-color: #FF2A2A;
+}
+
+#inner-box {
+  margin: 0px;
+  background-color: transparent;
+}
+
+#scroll {
+  margin: 0px;
+  background-color: transparent;
+}
+
+#entry {
+  padding: 8px 12px;
+  margin: 2px 0px;
+  border-radius: 6px;
+  background-color: transparent;
+  color: #E5E5E5;
+}
+
+#entry:selected {
+  background: linear-gradient(90deg, rgba(229, 9, 20, 0.24) 0%, rgba(138, 3, 8, 0.16) 70%, rgba(10, 6, 7, 0.95) 100%);
+  border: 1px solid #E50914;
+  color: #FF2A2A;
+  font-weight: 700;
+}
+
+#text {
+  margin-left: 10px;
+  color: inherit;
+}

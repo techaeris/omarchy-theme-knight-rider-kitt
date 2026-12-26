@@ -1,0 +1,71 @@
+# Knight Rider — K.I.T.T. (`knight-rider-kitt`) — Omarchy 4.6+ Theme Palette
+# "Foundation OLED" — Pure #000000 OLED Void and Scanner Red (#E50914 / #FF2A2A)
+# with restrained Dash Amber (#D97706) and Telemetry Green (#22C55E) accents
+# inspired by the 1982 Trans Am cockpit. Zero grey washout, razor-thin chrome.
+
+mode = "dark"
+
+# Core Accents & Surfaces
+accent = "#E50914"
+accent_secondary = "#D97706"
+cursor = "#FF2A2A"
+selection = "#261012"
+selection_background = "#261012"
+selection_foreground = "#E5E5E5"
+muted = "#7A6F70"
+
+# Boot Splash & Login Accents
+splash_accent = "#E50914"
+splash_foreground = "#E5E5E5"
+
+# Backgrounds (True Void #000000 & Carbon Dash #0A0607)
+background = "#000000"
+dark_surface = "#000000"
+dark_background = "#000000"
+darker_background = "#000000"
+lighter_background = "#0A0607"
+
+# Foregrounds (Console Silver #E5E5E5 & Gunmetal Ash #7A6F70)
+foreground = "#E5E5E5"
+dark_foreground = "#7A6F70"
+light_foreground = "#D4CECF"
+bright_foreground = "#E5E5E5"
+
+# Hyprland & Shell Active/Inactive Borders (Scanner Red -> Laser Crimson -> Tail Light 45deg)
+hyprland_active_border = "rgba(E50914ff) rgba(FF2A2Aee) rgba(8A0308ee) 45deg"
+hyprland_inactive_border = "rgba(261012cc)"
+
+# Semantic Colors (Verified WCAG Contrast on #000000 True Void)
+red = "#E50914"
+green = "#22C55E"
+yellow = "#D97706"
+orange = "#F59E0B"
+blue = "#B91C1C"
+magenta = "#C81E4B"
+cyan = "#D97706"
+brown = "#8A0308"
+
+bright_red = "#FF2A2A"
+bright_green = "#4ADE80"
+bright_yellow = "#F59E0B"
+bright_blue = "#EF4444"
+bright_magenta = "#F43F5E"
+bright_cyan = "#FBBF24"
+
+# Standard 16-Color ANSI Palette (Ghostty, Alacritty, Foot, Kitty, Neovim)
+color0 = "#000000"
+color1 = "#E50914"
+color2 = "#22C55E"
+color3 = "#D97706"
+color4 = "#B91C1C"
+color5 = "#C81E4B"
+color6 = "#F59E0B"
+color7 = "#E5E5E5"
+color8 = "#261012"
+color9 = "#FF2A2A"
+color10 = "#22C55E"
+color11 = "#D97706"
+color12 = "#EF4444"
+color13 = "#F43F5E"
+color14 = "#FBBF24"
+color15 = "#E5E5E5"

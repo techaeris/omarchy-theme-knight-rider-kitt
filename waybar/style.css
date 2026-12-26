@@ -1,0 +1,133 @@
+/* Knight Rider — K.I.T.T. — Waybar Style ("Foundation OLED") */
+/* Invisible pure #000000 OLED top bar, Smoked Ruby (#261012) hairline bottom rule,
+   tiny Scanner Red (#E50914 / #FF2A2A) active workspace dot, Dash Amber (#D97706)
+   caution signals, and Telemetry Green (#22C55E) nominal indicators. */
+
+@define-color true_void       #000000;
+@define-color carbon_dash     #0A0607;
+@define-color smoked_ruby     #261012;
+@define-color console_silver  #E5E5E5;
+@define-color gunmetal_ash    #7A6F70;
+@define-color scanner_red     #E50914;
+@define-color laser_crimson   #FF2A2A;
+@define-color tail_light      #8A0308;
+@define-color dash_amber      #D97706;
+@define-color telemetry_green #22C55E;
+
+* {
+  font-family: "JetBrainsMono Nerd Font", "Montserrat", sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+}
+
+window#waybar {
+  background: @true_void;
+  color: @console_silver;
+  border-bottom: 1px solid @smoked_ruby;
+}
+
+tooltip {
+  background: @carbon_dash;
+  border: 1px solid @scanner_red;
+  border-radius: 4px;
+  color: @console_silver;
+}
+
+tooltip label {
+  color: @console_silver;
+  padding: 4px 8px;
+}
+
+#custom-kitt {
+  color: @scanner_red;
+  background: transparent;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  padding: 0 10px 0 12px;
+}
+
+#custom-kitt:hover {
+  color: @laser_crimson;
+}
+
+#workspaces {
+  padding: 0 4px;
+  background: transparent;
+}
+
+#workspaces button {
+  padding: 0 6px;
+  margin: 0 1px;
+  color: @gunmetal_ash;
+  background: transparent;
+  font-size: 10px;
+}
+
+#workspaces button:hover {
+  color: @console_silver;
+  background: @carbon_dash;
+}
+
+#workspaces button.active {
+  color: @laser_crimson;
+  font-size: 11px;
+  text-shadow: 0 0 6px rgba(229, 9, 20, 0.85);
+}
+
+#workspaces button.urgent {
+  color: @dash_amber;
+}
+
+#window {
+  color: @gunmetal_ash;
+  padding: 0 10px;
+  font-weight: 500;
+}
+
+#clock {
+  color: @console_silver;
+  letter-spacing: 1.2px;
+  padding: 0 10px;
+}
+
+#mpris {
+  color: @gunmetal_ash;
+  padding: 0 8px;
+}
+
+#cpu,
+#memory,
+#pulseaudio,
+#network,
+#battery {
+  color: @console_silver;
+  background: transparent;
+  padding: 0 8px;
+  border-left: 1px solid @smoked_ruby;
+}
+
+#battery.charging,
+#battery.plugged {
+  color: @telemetry_green;
+}
+
+#battery.warning {
+  color: @dash_amber;
+}
+
+#battery.critical {
+  color: @laser_crimson;
+}
+
+#pulseaudio.muted,
+#network.disconnected {
+  color: @gunmetal_ash;
+}
+
+#tray {
+  padding: 0 10px 0 8px;
+  border-left: 1px solid @smoked_ruby;
+}

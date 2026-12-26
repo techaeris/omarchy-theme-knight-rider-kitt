@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Knight Rider — K.I.T.T. bg-next hook
+# Ensures the newly selected wallpaper is adapted to each connected monitor's
+# native resolution and registered in per-monitor-backgrounds.json.
+set -u
+
+THEME_SLUG="knight-rider-kitt"
+ACTIVE_THEME=""
+if [[ -f "$HOME/.local/state/omarchy/current/theme.name" ]]; then
+  ACTIVE_THEME="$(tr -d '[:space:]' < "$HOME/.local/state/omarchy/current/theme.name")"
+fi
+[[ "$ACTIVE_THEME" == "$THEME_SLUG" ]] || exit 0
+
+for script in \
+  "$HOME/.config/omarchy/themes/${THEME_SLUG}/scripts/adapt-wallpapers.sh" \
+  "$HOME/Projects/omarchy-theme-${THEME_SLUG}/scripts/adapt-wallpapers.sh"; do
+  if [[ -x "$script" ]]; then
+    "$script" >/dev/null 2>&1 || true
+    break
+  fi
+done

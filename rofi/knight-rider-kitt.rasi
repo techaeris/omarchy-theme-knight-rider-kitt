@@ -1,0 +1,126 @@
+/* Knight Rider — K.I.T.T. — Rofi Launcher ("Foundation OLED") */
+
+* {
+    bg-void:        rgba(0, 0, 0, 0.96);
+    bg-dash:        #0A0607;
+    smoked-ruby:    #261012;
+    scanner-red:    #E50914;
+    laser-crimson:  #FF2A2A;
+    tail-light:     #8A0308;
+    dash-amber:     #D97706;
+    telemetry-grn:  #22C55E;
+    fg-silver:      #E5E5E5;
+    fg-ash:         #7A6F70;
+
+    background-color: transparent;
+    text-color:       @fg-silver;
+    font:             "JetBrainsMono Nerd Font 10.5";
+}
+
+window {
+    location:         center;
+    anchor:           center;
+    width:            648px;
+    border-radius:    8px;
+    border:           1px solid;
+    border-color:     @scanner-red;
+    background-color: @bg-void;
+    padding:          0px;
+}
+
+mainbox {
+    spacing:          10px;
+    padding:          14px;
+    background-color: transparent;
+    children:         [ "inputbar", "message", "listview", "mode-switcher" ];
+}
+
+inputbar {
+    spacing:          10px;
+    padding:          12px 16px;
+    border-radius:    6px;
+    border:           1px solid;
+    border-color:     @smoked-ruby;
+    background-color: @bg-dash;
+    text-color:       @fg-silver;
+    children:         [ "prompt", "entry" ];
+}
+
+prompt {
+    padding:          4px 10px;
+    border-radius:    4px;
+    background-color: @scanner-red;
+    text-color:       #000000;
+    font:             "JetBrainsMono Nerd Font Bold 10.5";
+}
+
+entry {
+    background-color:  transparent;
+    text-color:        @fg-silver;
+    placeholder:       "K.I.T.T. // Command or Application...";
+    placeholder-color: @fg-ash;
+}
+
+message {
+    padding:          8px 12px;
+    border-radius:    6px;
+    border:           1px solid;
+    border-color:     @smoked-ruby;
+    background-color: @bg-dash;
+}
+
+listview {
+    lines:            8;
+    columns:          1;
+    fixed-height:     false;
+    spacing:          4px;
+    scrollbar:        false;
+    background-color: transparent;
+}
+
+element {
+    padding:          9px 12px;
+    border-radius:    6px;
+    border:           1px solid;
+    border-color:     transparent;
+    background-color: transparent;
+    text-color:       @fg-silver;
+    spacing:          10px;
+}
+
+element selected.normal {
+    background-color: @bg-dash;
+    border-color:     @scanner-red;
+    text-color:       @laser-crimson;
+}
+
+element-icon {
+    size:             22px;
+    background-color: transparent;
+}
+
+element-text {
+    background-color: transparent;
+    text-color:       inherit;
+    vertical-align:   0.5;
+}
+
+mode-switcher {
+    spacing:          8px;
+    background-color: transparent;
+}
+
+button {
+    padding:          6px 12px;
+    border-radius:    5px;
+    border:           1px solid;
+    border-color:     @smoked-ruby;
+    background-color: @bg-dash;
+    text-color:       @fg-ash;
+}
+
+button selected {
+    background-color: @tail-light;
+    border-color:     @scanner-red;
+    text-color:       @fg-silver;
+}

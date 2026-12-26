@@ -1,0 +1,8 @@
+# Local unbranded raw & upscaled source backups
+backgrounds/raw/
+backgrounds/upscaled/
+**/__pycache__/
+*.pyc
+.DS_Store
+*.tmp
+.tmp.*

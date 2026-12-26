@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "techaeris.kitt-dash",
+  "name": "K.I.T.T. Operations Desk",
+  "version": "1.0.0",
+  "author": "techaeris",
+  "license": "MIT",
+  "description": "Foundation OLED Knight Rider active wallpaper dashboard on WlrLayer.Bottom: voice-box visualizer, clickable power-profile mode pills, Dell XPS 16 telemetry, and active Antigravity click-through.",
+  "kinds": [
+    "service"
+  ],
+  "entryPoints": {
+    "service": "Desk.qml"
+  }
+}
